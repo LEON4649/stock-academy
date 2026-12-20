@@ -26,11 +26,9 @@ SA.pages = (function () {
       </div>`;
   }
 
+  /* 講義の状態（完了・要復習・学習中・未学習）は progress.js で判定する */
   function lessonStatus(id) {
-    const p = store.get().progress[id];
-    if (p && p.completedAt) return { key: "done", label: "完了" };
-    if (p) return { key: "doing", label: "学習中" };
-    return { key: "todo", label: "未学習" };
+    return SA.progress.status(id);
   }
 
   function lessonRow(l) {
@@ -67,7 +65,7 @@ SA.pages = (function () {
 
   /* 次に学ぶ講義（まだ完了していない最初の講義） */
   function nextLesson() {
-    return SA.LESSONS.find((l) => lessonStatus(l.id).key !== "done") || SA.LESSONS[0];
+    return SA.LESSONS.find((l) => !SA.progress.get(l.id).completedAt) || SA.LESSONS[0];
   }
 
   function totalAssets() {
@@ -78,12 +76,14 @@ SA.pages = (function () {
   /* ---------- ホーム ---------- */
 
   function home() {
-    const done = store.completedCount();
+    const done = SA.progress.completedCount();
     const assets = totalAssets();
     const profit = assets - store.INITIAL_CASH;
     const next = nextLesson();
     const nextCh = chapter(next.chapter);
-    const historyCount = store.get().history.length;
+    const days = SA.progress.studyDays().length;
+    const streak = SA.progress.streak();
+    const review = SA.progress.reviewList();
 
     return {
       title: "ホーム",
@@ -108,9 +108,9 @@ SA.pages = (function () {
             </p>
           </div>
           <div class="kpi">
-            <p class="kpi__label">学習の記録</p>
-            <p class="kpi__value num">${historyCount}<span class="kpi__unit"> 件</span></p>
-            <p class="kpi__sub">講義・テスト・演習の履歴</p>
+            <p class="kpi__label">学習した日数</p>
+            <p class="kpi__value num">${days}<span class="kpi__unit"> 日</span></p>
+            <p class="kpi__sub num">連続 ${streak}日 ・ <a class="link" href="#/dashboard">記録を見る</a></p>
           </div>
         </section>
 
@@ -126,6 +126,14 @@ SA.pages = (function () {
             <span class="btn btn--primary">学習をはじめる</span>
           </a>
         </section>
+
+        ${review.length ? `<section class="card card--review">
+          <div class="card__head">
+            <h2 class="card__title">復習がおすすめの講義</h2>
+            <span class="badge badge--review">${review.length}講義</span>
+          </div>
+          <ul class="lesson-list">${review.slice(0, 3).map(lessonRow).join("")}</ul>
+        </section>` : ""}
 
         <section class="section">
           <h2 class="section__title">メニュー</h2>
@@ -191,74 +199,9 @@ SA.pages = (function () {
 
   /* ---------- 講義の詳細 ---------- */
 
-  const LESSON_TABS = [
-    { key: "lecture", label: "授業", desc: "図やたとえ話を使って、この講義のテーマをわかりやすく説明します。" },
-    { key: "quiz", label: "確認テスト", desc: "授業の内容を理解できたか、選択式の問題でチェックします。" },
-    { key: "explanation", label: "解説", desc: "確認テストの答えと、なぜその答えになるのかを詳しく説明します。" },
-    { key: "practice", label: "実践演習", desc: "学んだ知識を使って、実際の場面に近い問題に挑戦します。" }
-  ];
-
-  function lessonDetail([id]) {
-    const l = lesson(id);
-    if (!l) return notFound();
-    const ch = chapter(l.chapter);
-    const prev = lesson(id - 1);
-    const next = lesson(id + 1);
-
-    const tabs = LESSON_TABS.map((t, i) => `
-      <button class="tab ${i === 0 ? "is-active" : ""}" type="button" role="tab"
-        id="tab-${t.key}" aria-controls="panel-${t.key}" aria-selected="${i === 0}" data-tab="${t.key}">
-        ${t.label}
-      </button>`).join("");
-
-    const panels = LESSON_TABS.map((t, i) => `
-      <section class="card tab-panel" role="tabpanel" id="panel-${t.key}" aria-labelledby="tab-${t.key}" ${i === 0 ? "" : "hidden"}>
-        <div class="card__head">
-          <h3 class="card__title">${t.label}</h3>
-          <span class="badge badge--soon">準備中</span>
-        </div>
-        <p class="text-muted">${esc(t.desc)}</p>
-        <p class="note">講義の中身は段階③〜④で追加予定です。</p>
-      </section>`).join("");
-
-    return {
-      title: `第${l.id}講`,
-      html: `
-        <a class="back-link" href="#/lessons">‹ 講義一覧</a>
-        <section class="lesson-head">
-          <p class="lesson-head__chapter">第${ch.id}章 ${esc(ch.title)}</p>
-          <h2 class="lesson-head__title"><span class="num">第${l.id}講</span> ${esc(l.title)}</h2>
-          <p class="lesson-head__summary">${esc(l.summary)}</p>
-          <div class="lesson-head__meta">
-            <span class="badge badge--level">${esc(l.level)}</span>
-            <span class="text-muted">約${l.minutes}分</span>
-          </div>
-        </section>
-
-        <div class="tabs" role="tablist" aria-label="講義の内容">${tabs}</div>
-        ${panels}
-
-        <nav class="pager" aria-label="前後の講義">
-          ${prev ? `<a class="pager__link" href="#/lessons/${prev.id}"><span class="pager__dir">‹ 前の講義</span><span class="pager__title">第${prev.id}講 ${esc(prev.title)}</span></a>` : "<span></span>"}
-          ${next ? `<a class="pager__link pager__link--next" href="#/lessons/${next.id}"><span class="pager__dir">次の講義 ›</span><span class="pager__title">第${next.id}講 ${esc(next.title)}</span></a>` : "<span></span>"}
-        </nav>
-      `,
-      mount(view) {
-        // タブを押すと、対応する中身に切り替える
-        view.querySelector(".tabs").addEventListener("click", (e) => {
-          const btn = e.target.closest(".tab");
-          if (!btn) return;
-          view.querySelectorAll(".tab").forEach((t) => {
-            const on = t === btn;
-            t.classList.toggle("is-active", on);
-            t.setAttribute("aria-selected", String(on));
-          });
-          view.querySelectorAll(".tab-panel").forEach((p) => {
-            p.hidden = p.id !== "panel-" + btn.dataset.tab;
-          });
-        });
-      }
-    };
+  /* 講義の詳細ページは lesson-view.js で作る */
+  function lessonDetail(params) {
+    return SA.lessonView.page(params);
   }
 
   /* ---------- 売買シミュレーション ---------- */
@@ -329,11 +272,20 @@ SA.pages = (function () {
 
   /* ---------- 学習ダッシュボード ---------- */
 
+  const HISTORY_LABEL = { lecture: "授業を読んだ", quiz: "確認テスト", practice: "実践演習", complete: "講義を完了", lesson: "学習" };
+
   function dashboard() {
-    const done = store.completedCount();
+    const P = SA.progress;
+    const done = P.completedCount();
+    const avg = P.averageScore();
+    const days = P.studyDays();
+    const review = P.reviewList();
+    const hist = P.history().slice(0, 15);
+    const quizCount = P.history((h) => h.type === "quiz").length;
+
     const rows = SA.CHAPTERS.map((c) => {
       const list = SA.LESSONS.filter((l) => l.chapter === c.id);
-      const d = list.filter((l) => lessonStatus(l.id).key === "done").length;
+      const d = list.filter((l) => P.get(l.id).completedAt).length;
       return `
         <li class="chapter-progress">
           <div class="chapter-progress__head">
@@ -344,28 +296,82 @@ SA.pages = (function () {
         </li>`;
     }).join("");
 
+    // 講義ごとの成績表
+    const scoreRows = SA.LESSONS.map((l) => {
+      const b = P.best(l.id), last = P.last(l.id), st = P.status(l.id), p = P.get(l.id);
+      return `<tr>
+        <th scope="row"><a class="tbl-link" href="#/lessons/${l.id}">第${l.id}講 ${esc(l.title)}</a></th>
+        <td class="num">${p.lecture ? "✓" : "—"}</td>
+        <td class="num">${b ? `${b.score}/${b.total}` : "—"}</td>
+        <td class="num">${last ? `${last.score}/${last.total}` : "—"}</td>
+        <td class="num">${p.practice ? "✓" : "—"}</td>
+        <td><span class="badge badge--${st.key}">${st.label}</span></td>
+      </tr>`;
+    }).join("");
+
     return {
       title: "学習ダッシュボード",
       html: `
-        <section class="kpi-grid kpi-grid--2">
+        <section class="kpi-grid kpi-grid--4">
           <div class="kpi">
             <p class="kpi__label">完了した講義</p>
             <p class="kpi__value num">${done}<span class="kpi__unit"> / ${TOTAL}</span></p>
+            ${progressBar(done / TOTAL, "完了した講義")}
           </div>
           <div class="kpi">
-            <p class="kpi__label">達成率</p>
-            <p class="kpi__value num">${percent(done / TOTAL)}</p>
+            <p class="kpi__label">テスト平均正答率</p>
+            <p class="kpi__value num">${avg === null ? "—" : percent(avg)}</p>
+            <p class="kpi__sub num">受験 ${quizCount}回</p>
+          </div>
+          <div class="kpi">
+            <p class="kpi__label">学習した日数</p>
+            <p class="kpi__value num">${days.length}<span class="kpi__unit"> 日</span></p>
+            <p class="kpi__sub num">連続 ${P.streak()}日</p>
+          </div>
+          <div class="kpi">
+            <p class="kpi__label">要復習の講義</p>
+            <p class="kpi__value num ${review.length ? "up" : ""}">${review.length}<span class="kpi__unit"> 講義</span></p>
+            <p class="kpi__sub">最新のテストが80%未満</p>
           </div>
         </section>
+
+        <section class="card">
+          <div class="card__head"><h2 class="card__title">復習が必要な講義</h2></div>
+          ${review.length
+            ? `<ul class="lesson-list">${review.map(lessonRow).join("")}</ul>`
+            : `<p class="text-muted">今のところありません。確認テストの最新の得点が80%未満の講義がここに表示されます。</p>`}
+        </section>
+
         <section class="card">
           <div class="card__head"><h2 class="card__title">章ごとの進み具合</h2></div>
           <ul class="chapter-progress-list">${rows}</ul>
         </section>
-        ${comingSoon({
-          lead: "学習の記録をグラフや表でふり返れるようになります。",
-          features: ["確認テストの成績の推移", "学習した日のカレンダー", "苦手な分野の表示", "売買シミュレーションの成績"],
-          stage: "段階⑤・⑦"
-        })}
+
+        <section class="card">
+          <div class="card__head"><h2 class="card__title">学習履歴（最近15件）</h2></div>
+          ${hist.length ? `<ul class="hist">${hist.map((h) => {
+            const l = lesson(h.lessonId);
+            return `<li>
+              <span class="hist__when num">${SA.utils.dateTime(h.at)}</span>
+              <span class="hist__what">${l ? `<a class="tbl-link" href="#/lessons/${l.id}">第${l.id}講</a> ` : ""}${HISTORY_LABEL[h.type] || "学習"}${h.type === "quiz" ? ` <span class="num ${P.ratio(h) >= P.PASS_RATIO ? "down" : "up"}">${h.score}/${h.total}問</span>` : ""}</span>
+            </li>`;
+          }).join("")}</ul>` : `<p class="text-muted">まだ記録がありません。講義を始めると、ここに履歴が表示されます。</p>`}
+        </section>
+
+        <section class="card">
+          <div class="card__head"><h2 class="card__title">講義ごとの成績</h2></div>
+          <div class="tbl__scroll" tabindex="0">
+            <table class="score-table">
+              <thead><tr><th scope="col">講義</th><th scope="col">授業</th><th scope="col">最高</th><th scope="col">最新</th><th scope="col">演習</th><th scope="col">状態</th></tr></thead>
+              <tbody>${scoreRows}</tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card__head"><h2 class="card__title">学習した日</h2></div>
+          ${days.length ? `<p class="days num">${days.slice(-30).reverse().map((d) => `<span class="days__item">${d.slice(5).replace("-", "/")}</span>`).join("")}</p>` : `<p class="text-muted">まだ記録がありません。</p>`}
+        </section>
       `
     };
   }
