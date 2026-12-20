@@ -395,10 +395,11 @@ SA.tradeView = (function () {
     if (tab === "chart") content = chartPanel(d);
     else if (tab === "pnl") content = pnlPanel() + eventHistory() + historyPanel() + rulesPanel();
     else content = stockList(d) + orderPanel(d) + holdingsPanel();
-    return top(d) + `
+    return `
       <div class="seg seg--tabs" role="tablist" aria-label="売買シミュレーションの表示">
         ${tabs.map(([k, l]) => `<button class="seg__btn ${tab === k ? "is-active" : ""}" type="button" role="tab" aria-selected="${tab === k}" data-tab="${k}">${l}</button>`).join("")}
       </div>
+      ${top(d)}
       <div id="trade-tab">${content}</div>`;
   }
 
