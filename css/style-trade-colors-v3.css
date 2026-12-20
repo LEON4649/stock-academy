@@ -1754,6 +1754,8 @@ button {
 .stock-row__chg { font-size: 12px; }
 .order--empty { text-align: center; }
 .order__price { font-size: 18px; font-weight: 800; }
+.order__head-actions { display: flex; align-items: center; gap: 10px; }
+.order__close { width: 40px; height: 40px; min-width: 40px; padding: 0; border-radius: 50%; border: 1px solid var(--border, #294365); background: rgba(255,255,255,.08); color: var(--text, #e7eefb); font-size: 25px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
 .order__own { margin: 8px 0 12px; font-size: 14px; }
 .order__est { margin: 10px 0 12px; font-weight: 700; }
 .order__btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
