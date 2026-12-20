@@ -305,7 +305,7 @@ SA.lessonView = (function () {
   }
 
   function parseNumber(v) {
-    const n = Number(String(v).replace(/[,，円%％\s]/g, "").replace(/[０-９．－]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 0xfee0)));
+    const n = Number(String(v).replace(/[,，円%％\s]/g, "").replace(/[０-９．－]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 0xfee0)).replace(/[−ー]/g, "-"));
     return Number.isFinite(n) && String(v).trim() !== "" ? n : null;
   }
 
