@@ -123,7 +123,7 @@ SA.tradeView = (function () {
     const pts = s.map((v, i) => `${(i / (s.length - 1) * W).toFixed(1)},${(H - 4 - (v - min) / span * (H - 8)).toFixed(1)}`).join(" ");
     const up = s[s.length - 1] >= s[0];
     return `<svg class="mini-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="直近${s.length}日の株価の動き（${yen(s[0])}→${yen(s[s.length - 1])}）">
-      <polyline points="${pts}" fill="none" stroke="var(${up ? "--up" : "--down"})" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+      <polyline points="${pts}" fill="none" stroke="var(${up ? "--positive" : "--negative"})" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
       <p class="mini-chart__cap text-muted num">直近${s.length}日：高値 ${yen(max)} ・ 安値 ${yen(min)}</p>`;
   }
 
@@ -267,7 +267,7 @@ SA.tradeView = (function () {
     const keep = evs.map((e) => e.day);
     const use = thin(days, values, keep);
     const pts = use.map((dd) => `${x(dd - from).toFixed(1)},${y(values[dd - from]).toFixed(1)}`).join(" ");
-    const color = last >= first ? "var(--up)" : "var(--down)";
+    const color = last >= first ? "var(--positive)" : "var(--negative)";
     chartData = { from, values, x, y, W, unit, mode: chartMode };
     const changeRate = (last - first) / first * 100;
 
