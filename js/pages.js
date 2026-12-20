@@ -1,0 +1,431 @@
+/*
+ * 各ページの中身
+ * ------------------------------------------------------------
+ * 1つのページ = 1つの関数です。関数は次の形のデータを返します。
+ *   {
+ *     title: "画面上部に出るページ名",
+ *     html:  "ページの中身（HTML）",
+ *     mount: function (viewElement) { … }   ← ボタンの動きなど（なくてもよい）
+ *   }
+ * 新しいページを作るときは、ここに関数を足して、app.js の ROUTES に登録します。
+ */
+window.SA = window.SA || {};
+
+SA.pages = (function () {
+  const { esc, yen, percent, chapter, lesson } = SA.utils;
+  const store = SA.storage;
+  const TOTAL = SA.LESSONS.length;
+
+  /* ---------- 共通の部品 ---------- */
+
+  function progressBar(ratio, label) {
+    const pct = Math.round(ratio * 100);
+    return `
+      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${esc(label)}">
+        <div class="progress__bar" style="width:${pct}%"></div>
+      </div>`;
+  }
+
+  function lessonStatus(id) {
+    const p = store.get().progress[id];
+    if (p && p.completedAt) return { key: "done", label: "完了" };
+    if (p) return { key: "doing", label: "学習中" };
+    return { key: "todo", label: "未学習" };
+  }
+
+  function lessonRow(l) {
+    const st = lessonStatus(l.id);
+    return `
+      <li>
+        <a class="lesson-row" href="#/lessons/${l.id}">
+          <span class="lesson-row__no num">${String(l.id).padStart(2, "0")}</span>
+          <span class="lesson-row__body">
+            <span class="lesson-row__title">${esc(l.title)}</span>
+            <span class="lesson-row__meta">${esc(l.level)} ・ 約${l.minutes}分</span>
+          </span>
+          <span class="badge badge--${st.key}">${st.label}</span>
+        </a>
+      </li>`;
+  }
+
+  /* まだ作っていない機能のページ（予定の内容を表示する） */
+  function comingSoon({ lead, features, stage, extra = "" }) {
+    return `
+      ${extra}
+      <section class="card">
+        <div class="card__head">
+          <h2 class="card__title">この機能について</h2>
+          <span class="badge badge--soon">準備中</span>
+        </div>
+        <p class="text-muted">${esc(lead)}</p>
+        <ul class="check-list">
+          ${features.map((f) => `<li>${esc(f)}</li>`).join("")}
+        </ul>
+        <p class="note">${esc(stage)}で追加予定です。</p>
+      </section>`;
+  }
+
+  /* 次に学ぶ講義（まだ完了していない最初の講義） */
+  function nextLesson() {
+    return SA.LESSONS.find((l) => lessonStatus(l.id).key !== "done") || SA.LESSONS[0];
+  }
+
+  function totalAssets() {
+    // 現時点では保有株がないため現金＝総資産。売買機能の追加時に株の評価額を足す
+    return store.get().portfolio.cash;
+  }
+
+  /* ---------- ホーム ---------- */
+
+  function home() {
+    const done = store.completedCount();
+    const assets = totalAssets();
+    const profit = assets - store.INITIAL_CASH;
+    const next = nextLesson();
+    const nextCh = chapter(next.chapter);
+    const historyCount = store.get().history.length;
+
+    return {
+      title: "ホーム",
+      html: `
+        <section class="hero">
+          <p class="hero__eyebrow">株式投資を基礎から学ぶ</p>
+          <h2 class="hero__title">ようこそ、STOCK ACADEMY へ</h2>
+          <p class="hero__text">全30講義で、株のしくみから企業分析・資産管理までを順番に学べます。どの講義からでも自由に始められます。</p>
+        </section>
+
+        <section class="kpi-grid" aria-label="学習状況の概要">
+          <div class="kpi">
+            <p class="kpi__label">講義の進み具合</p>
+            <p class="kpi__value num">${done}<span class="kpi__unit"> / ${TOTAL}講義</span></p>
+            ${progressBar(done / TOTAL, "講義の進み具合")}
+          </div>
+          <div class="kpi">
+            <p class="kpi__label">仮想資金の総資産</p>
+            <p class="kpi__value num">${yen(assets)}</p>
+            <p class="kpi__sub num ${profit > 0 ? "up" : profit < 0 ? "down" : ""}">
+              損益 ${profit >= 0 ? "+" : ""}${yen(profit)}
+            </p>
+          </div>
+          <div class="kpi">
+            <p class="kpi__label">学習の記録</p>
+            <p class="kpi__value num">${historyCount}<span class="kpi__unit"> 件</span></p>
+            <p class="kpi__sub">講義・テスト・演習の履歴</p>
+          </div>
+        </section>
+
+        <section class="card card--accent">
+          <div class="card__head">
+            <h2 class="card__title">次に学ぶ講義</h2>
+            <a class="link" href="#/lessons">講義一覧へ</a>
+          </div>
+          <a class="next-lesson" href="#/lessons/${next.id}">
+            <span class="next-lesson__no">第${next.id}講</span>
+            <span class="next-lesson__title">${esc(next.title)}</span>
+            <span class="next-lesson__meta">第${nextCh.id}章 ${esc(nextCh.title)} ・ 約${next.minutes}分</span>
+            <span class="btn btn--primary">学習をはじめる</span>
+          </a>
+        </section>
+
+        <section class="section">
+          <h2 class="section__title">メニュー</h2>
+          <div class="feature-grid">
+            ${SA.NAV.filter((n) => n.feature).map((n) => `
+              <a class="feature" href="${n.href}">
+                <span class="feature__icon" aria-hidden="true">${SA.icon(n.icon)}</span>
+                <span class="feature__label">${esc(n.label)}</span>
+                <span class="feature__desc">${esc(n.desc)}</span>
+              </a>`).join("")}
+          </div>
+        </section>
+      `
+    };
+  }
+
+  /* ---------- 講義一覧 ---------- */
+
+  function lessons() {
+    const chips = [`<button class="chip is-active" type="button" data-chapter="all" aria-pressed="true">すべて</button>`]
+      .concat(SA.CHAPTERS.map((c) =>
+        `<button class="chip" type="button" data-chapter="${c.id}" aria-pressed="false">第${c.id}章</button>`))
+      .join("");
+
+    const groups = SA.CHAPTERS.map((c) => {
+      const list = SA.LESSONS.filter((l) => l.chapter === c.id);
+      const doneInCh = list.filter((l) => lessonStatus(l.id).key === "done").length;
+      return `
+        <section class="card lesson-group" data-chapter="${c.id}">
+          <div class="card__head">
+            <h2 class="card__title"><span class="text-accent">第${c.id}章</span> ${esc(c.title)}</h2>
+            <span class="text-muted num">${doneInCh} / ${list.length}</span>
+          </div>
+          <ul class="lesson-list">${list.map(lessonRow).join("")}</ul>
+        </section>`;
+    }).join("");
+
+    return {
+      title: "講義一覧",
+      html: `
+        <p class="page-lead">全30講義はすべて自由に閲覧できます。気になる講義から始めてみましょう。</p>
+        <div class="chips" role="group" aria-label="章で絞り込む">${chips}</div>
+        ${groups}
+      `,
+      mount(view) {
+        // 章のボタンを押すと、その章だけを表示する
+        view.querySelector(".chips").addEventListener("click", (e) => {
+          const btn = e.target.closest(".chip");
+          if (!btn) return;
+          const target = btn.dataset.chapter;
+          view.querySelectorAll(".chip").forEach((c) => {
+            const on = c === btn;
+            c.classList.toggle("is-active", on);
+            c.setAttribute("aria-pressed", String(on));
+          });
+          view.querySelectorAll(".lesson-group").forEach((g) => {
+            g.hidden = target !== "all" && g.dataset.chapter !== target;
+          });
+        });
+      }
+    };
+  }
+
+  /* ---------- 講義の詳細 ---------- */
+
+  const LESSON_TABS = [
+    { key: "lecture", label: "授業", desc: "図やたとえ話を使って、この講義のテーマをわかりやすく説明します。" },
+    { key: "quiz", label: "確認テスト", desc: "授業の内容を理解できたか、選択式の問題でチェックします。" },
+    { key: "explanation", label: "解説", desc: "確認テストの答えと、なぜその答えになるのかを詳しく説明します。" },
+    { key: "practice", label: "実践演習", desc: "学んだ知識を使って、実際の場面に近い問題に挑戦します。" }
+  ];
+
+  function lessonDetail([id]) {
+    const l = lesson(id);
+    if (!l) return notFound();
+    const ch = chapter(l.chapter);
+    const prev = lesson(id - 1);
+    const next = lesson(id + 1);
+
+    const tabs = LESSON_TABS.map((t, i) => `
+      <button class="tab ${i === 0 ? "is-active" : ""}" type="button" role="tab"
+        id="tab-${t.key}" aria-controls="panel-${t.key}" aria-selected="${i === 0}" data-tab="${t.key}">
+        ${t.label}
+      </button>`).join("");
+
+    const panels = LESSON_TABS.map((t, i) => `
+      <section class="card tab-panel" role="tabpanel" id="panel-${t.key}" aria-labelledby="tab-${t.key}" ${i === 0 ? "" : "hidden"}>
+        <div class="card__head">
+          <h3 class="card__title">${t.label}</h3>
+          <span class="badge badge--soon">準備中</span>
+        </div>
+        <p class="text-muted">${esc(t.desc)}</p>
+        <p class="note">講義の中身は段階③〜④で追加予定です。</p>
+      </section>`).join("");
+
+    return {
+      title: `第${l.id}講`,
+      html: `
+        <a class="back-link" href="#/lessons">‹ 講義一覧</a>
+        <section class="lesson-head">
+          <p class="lesson-head__chapter">第${ch.id}章 ${esc(ch.title)}</p>
+          <h2 class="lesson-head__title"><span class="num">第${l.id}講</span> ${esc(l.title)}</h2>
+          <p class="lesson-head__summary">${esc(l.summary)}</p>
+          <div class="lesson-head__meta">
+            <span class="badge badge--level">${esc(l.level)}</span>
+            <span class="text-muted">約${l.minutes}分</span>
+          </div>
+        </section>
+
+        <div class="tabs" role="tablist" aria-label="講義の内容">${tabs}</div>
+        ${panels}
+
+        <nav class="pager" aria-label="前後の講義">
+          ${prev ? `<a class="pager__link" href="#/lessons/${prev.id}"><span class="pager__dir">‹ 前の講義</span><span class="pager__title">第${prev.id}講 ${esc(prev.title)}</span></a>` : "<span></span>"}
+          ${next ? `<a class="pager__link pager__link--next" href="#/lessons/${next.id}"><span class="pager__dir">次の講義 ›</span><span class="pager__title">第${next.id}講 ${esc(next.title)}</span></a>` : "<span></span>"}
+        </nav>
+      `,
+      mount(view) {
+        // タブを押すと、対応する中身に切り替える
+        view.querySelector(".tabs").addEventListener("click", (e) => {
+          const btn = e.target.closest(".tab");
+          if (!btn) return;
+          view.querySelectorAll(".tab").forEach((t) => {
+            const on = t === btn;
+            t.classList.toggle("is-active", on);
+            t.setAttribute("aria-selected", String(on));
+          });
+          view.querySelectorAll(".tab-panel").forEach((p) => {
+            p.hidden = p.id !== "panel-" + btn.dataset.tab;
+          });
+        });
+      }
+    };
+  }
+
+  /* ---------- 売買シミュレーション ---------- */
+
+  function trade() {
+    const p = store.get().portfolio;
+    return {
+      title: "売買シミュレーション",
+      html: comingSoon({
+        extra: `
+          <section class="kpi-grid kpi-grid--2">
+            <div class="kpi">
+              <p class="kpi__label">買付余力（現金）</p>
+              <p class="kpi__value num">${yen(p.cash)}</p>
+            </div>
+            <div class="kpi">
+              <p class="kpi__label">保有銘柄</p>
+              <p class="kpi__value num">${Object.keys(p.holdings).length}<span class="kpi__unit"> 銘柄</span></p>
+            </div>
+          </section>`,
+        lead: "仮想資金100万円を使って、本物のお金を使わずに株の売買を体験できます。",
+        features: [
+          "学習用のサンプル銘柄で買い注文・売り注文",
+          "保有株の評価額と損益をリアルタイム表示",
+          "売買履歴の記録とふり返り",
+          "資金をリセットして何度でもやり直し"
+        ],
+        stage: "段階⑦"
+      })
+    };
+  }
+
+  /* ---------- 投資用語辞典 ---------- */
+
+  function glossary() {
+    return {
+      title: "投資用語辞典",
+      html: comingSoon({
+        lead: "株式投資でよく出てくる用語を、初心者にもわかる言葉で説明します。",
+        features: [
+          "五十音順・カテゴリ別の一覧",
+          "キーワード検索",
+          "関連する講義へのリンク",
+          "お気に入り登録"
+        ],
+        stage: "段階⑦"
+      })
+    };
+  }
+
+  /* ---------- 企業分析練習 ---------- */
+
+  function analysis() {
+    return {
+      title: "企業分析練習",
+      html: comingSoon({
+        lead: "学習用の架空企業の決算データを使って、企業を分析する練習ができます。",
+        features: [
+          "売上・利益・財務データの読み取り",
+          "PER・PBR・ROEなどの指標の計算練習",
+          "複数企業の比較",
+          "分析結果の記録"
+        ],
+        stage: "段階⑦"
+      })
+    };
+  }
+
+  /* ---------- 学習ダッシュボード ---------- */
+
+  function dashboard() {
+    const done = store.completedCount();
+    const rows = SA.CHAPTERS.map((c) => {
+      const list = SA.LESSONS.filter((l) => l.chapter === c.id);
+      const d = list.filter((l) => lessonStatus(l.id).key === "done").length;
+      return `
+        <li class="chapter-progress">
+          <div class="chapter-progress__head">
+            <span>第${c.id}章 ${esc(c.title)}</span>
+            <span class="num text-muted">${d} / ${list.length}</span>
+          </div>
+          ${progressBar(d / list.length, `第${c.id}章の進み具合`)}
+        </li>`;
+    }).join("");
+
+    return {
+      title: "学習ダッシュボード",
+      html: `
+        <section class="kpi-grid kpi-grid--2">
+          <div class="kpi">
+            <p class="kpi__label">完了した講義</p>
+            <p class="kpi__value num">${done}<span class="kpi__unit"> / ${TOTAL}</span></p>
+          </div>
+          <div class="kpi">
+            <p class="kpi__label">達成率</p>
+            <p class="kpi__value num">${percent(done / TOTAL)}</p>
+          </div>
+        </section>
+        <section class="card">
+          <div class="card__head"><h2 class="card__title">章ごとの進み具合</h2></div>
+          <ul class="chapter-progress-list">${rows}</ul>
+        </section>
+        ${comingSoon({
+          lead: "学習の記録をグラフや表でふり返れるようになります。",
+          features: ["確認テストの成績の推移", "学習した日のカレンダー", "苦手な分野の表示", "売買シミュレーションの成績"],
+          stage: "段階⑤・⑦"
+        })}
+      `
+    };
+  }
+
+  /* ---------- メニュー（スマホ用） ---------- */
+
+  function menu() {
+    return {
+      title: "メニュー",
+      html: `
+        <section class="card card--flush">
+          <ul class="menu-list">
+            ${SA.NAV.filter((n) => n.id !== "menu").map((n) => `
+              <li><a class="menu-list__item" href="${n.href}">
+                <span class="menu-list__icon" aria-hidden="true">${SA.icon(n.icon)}</span>
+                <span>${esc(n.label)}</span>
+                <span class="menu-list__arrow" aria-hidden="true">›</span>
+              </a></li>`).join("")}
+          </ul>
+        </section>
+
+        <section class="card">
+          <div class="card__head"><h2 class="card__title">データの管理</h2></div>
+          <p class="text-muted">学習の記録と仮想資金は、このブラウザの中に保存されています。別の端末には引き継がれません。</p>
+          <button class="btn btn--danger" type="button" id="reset-data">すべての記録を消して最初から始める</button>
+        </section>
+
+        <section class="card">
+          <div class="card__head"><h2 class="card__title">ご利用にあたって</h2></div>
+          <ul class="plain-list text-muted">
+            <li>本アプリは株式投資の学習を目的としたものです。</li>
+            <li>特定の金融商品・銘柄の売買を勧めるものではありません。</li>
+            <li>表示される株価・企業・取引はすべて学習用のサンプルです。</li>
+            <li>実際の投資は、ご自身の判断と責任で行ってください。</li>
+          </ul>
+        </section>
+      `,
+      mount(view) {
+        view.querySelector("#reset-data").addEventListener("click", () => {
+          if (confirm("学習の記録と仮想資金をすべて初期状態に戻します。よろしいですか？")) {
+            store.reset();
+            SA.app.refresh();
+          }
+        });
+      }
+    };
+  }
+
+  /* ---------- ページが見つからない ---------- */
+
+  function notFound() {
+    return {
+      title: "ページが見つかりません",
+      html: `
+        <section class="card empty">
+          <p class="empty__title">お探しのページは見つかりませんでした</p>
+          <a class="btn btn--primary" href="#/">ホームへ戻る</a>
+        </section>`
+    };
+  }
+
+  return { home, lessons, lessonDetail, trade, glossary, analysis, dashboard, menu, notFound };
+})();
