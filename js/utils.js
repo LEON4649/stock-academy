@@ -26,6 +26,14 @@ SA.utils = {
     return (ratio * 100).toFixed(digits) + "%";
   },
 
+  /* 日時を「2026/12/20 14:05」の形にする */
+  dateTime(iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return "—";
+    const two = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}/${two(d.getMonth() + 1)}/${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`;
+  },
+
   /* 章番号から章の情報を取り出す */
   chapter(id) {
     return SA.CHAPTERS.find((c) => c.id === id);
