@@ -10,7 +10,7 @@
  *   createdAt: "作成日時",
  *   progress: { "3": { lecture: true, quiz: { score: 4, total: 5 }, practice: true, completedAt: "..." } },
  *   history:  [ { type: "lesson", lessonId: 3, at: "日時" }, ... ],   ← 学習履歴
- *   portfolio: { cash: 1000000, holdings: {}, trades: [] },           ← 売買シミュレーション
+ *   portfolio: { cash: 1000000, holdings: {}, trades: [], day: 0 },   ← 売買シミュレーション（day＝何日目か）
  *   analysis:  [],                                                     ← 企業分析練習の記録
  *   glossary:  { bookmarks: [] }                                       ← 用語辞典のお気に入り
  * }
@@ -28,7 +28,7 @@ SA.storage = (function () {
       createdAt: new Date().toISOString(),
       progress: {},
       history: [],
-      portfolio: { cash: INITIAL_CASH, holdings: {}, trades: [] },
+      portfolio: { cash: INITIAL_CASH, holdings: {}, trades: [], day: 0 },
       analysis: [],
       glossary: { bookmarks: [] }
     };
@@ -59,7 +59,8 @@ SA.storage = (function () {
       portfolio: Object.assign({}, p, {
         cash: isNumber(p.cash) ? p.cash : base.portfolio.cash,
         holdings: isObject(p.holdings) ? p.holdings : base.portfolio.holdings,
-        trades: Array.isArray(p.trades) ? p.trades : base.portfolio.trades
+        trades: Array.isArray(p.trades) ? p.trades : base.portfolio.trades,
+        day: isNumber(p.day) && p.day >= 0 ? Math.floor(p.day) : 0
       }),
       analysis: Array.isArray(saved.analysis) ? saved.analysis : base.analysis,
       glossary: Object.assign({}, g, {

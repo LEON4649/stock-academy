@@ -17,7 +17,7 @@ SA.NAV = [
   { id: "lessons",   label: "講義一覧",           tab: "講義",   sidebar: true,  href: "#/lessons",   icon: "book",   feature: true, desc: "全30講義を自由に閲覧" },
   { id: "trade",     label: "売買シミュレーション", tab: "売買",   sidebar: true,  href: "#/trade",     icon: "chart",  feature: true, desc: "仮想資金100万円で体験" },
   { id: "glossary",  label: "投資用語辞典",       tab: "辞典",   sidebar: true,  href: "#/glossary",  icon: "dict",   feature: true, desc: "用語をやさしく解説" },
-  { id: "analysis",  label: "企業分析練習",                      sidebar: true,  href: "#/analysis",  icon: "search", feature: true, desc: "決算データを読み解く" },
+  { id: "analysis",  label: "企業分析練習",                      sidebar: true,  href: "#/analysis",  icon: "search", feature: true, desc: "架空企業の決算を読み解く" },
   { id: "dashboard", label: "学習ダッシュボード",                sidebar: true,  href: "#/dashboard", icon: "gauge",  feature: true, desc: "進み具合をふり返る" },
   { id: "menu",      label: "設定・その他",       tab: "メニュー", sidebar: true,  href: "#/menu",      icon: "menu" }
 ];
@@ -29,7 +29,9 @@ const ROUTES = [
   { path: "/lessons/:id", page: "lessonDetail", nav: "lessons" },
   { path: "/trade",       page: "trade",        nav: "trade" },
   { path: "/glossary",    page: "glossary",     nav: "glossary" },
+  { path: "/glossary/:id", page: "glossaryDetail", nav: "glossary" },
   { path: "/analysis",    page: "analysis",     nav: "analysis" },
+  { path: "/analysis/:id", page: "analysisDetail", nav: "analysis" },
   { path: "/dashboard",   page: "dashboard",    nav: "dashboard" },
   { path: "/menu",        page: "menu",         nav: "menu" }
 ];

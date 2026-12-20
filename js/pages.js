@@ -46,31 +46,14 @@ SA.pages = (function () {
       </li>`;
   }
 
-  /* まだ作っていない機能のページ（予定の内容を表示する） */
-  function comingSoon({ lead, features, stage, extra = "" }) {
-    return `
-      ${extra}
-      <section class="card">
-        <div class="card__head">
-          <h2 class="card__title">この機能について</h2>
-          <span class="badge badge--soon">準備中</span>
-        </div>
-        <p class="text-muted">${esc(lead)}</p>
-        <ul class="check-list">
-          ${features.map((f) => `<li>${esc(f)}</li>`).join("")}
-        </ul>
-        <p class="note">${esc(stage)}で追加予定です。</p>
-      </section>`;
-  }
-
   /* 次に学ぶ講義（まだ完了していない最初の講義） */
   function nextLesson() {
     return SA.LESSONS.find((l) => !SA.progress.get(l.id).completedAt) || SA.LESSONS[0];
   }
 
   function totalAssets() {
-    // 現時点では保有株がないため現金＝総資産。売買機能の追加時に株の評価額を足す
-    return store.get().portfolio.cash;
+    // 現金＋保有株の評価額（売買シミュレーションの今の日の株価で計算）
+    return SA.market.totalAssets();
   }
 
   /* ---------- ホーム ---------- */
@@ -204,70 +187,27 @@ SA.pages = (function () {
     return SA.lessonView.page(params);
   }
 
-  /* ---------- 売買シミュレーション ---------- */
+  /* ---------- 売買シミュレーション・用語辞典・企業分析練習 ---------- */
+  /* 中身はそれぞれ trade-view.js / glossary-view.js / analysis-view.js で作る */
 
   function trade() {
-    const p = store.get().portfolio;
-    return {
-      title: "売買シミュレーション",
-      html: comingSoon({
-        extra: `
-          <section class="kpi-grid kpi-grid--2">
-            <div class="kpi">
-              <p class="kpi__label">買付余力（現金）</p>
-              <p class="kpi__value num">${yen(p.cash)}</p>
-            </div>
-            <div class="kpi">
-              <p class="kpi__label">保有銘柄</p>
-              <p class="kpi__value num">${Object.keys(p.holdings).length}<span class="kpi__unit"> 銘柄</span></p>
-            </div>
-          </section>`,
-        lead: "仮想資金100万円を使って、本物のお金を使わずに株の売買を体験できます。",
-        features: [
-          "学習用のサンプル銘柄で買い注文・売り注文",
-          "保有株の評価額と損益をリアルタイム表示",
-          "売買履歴の記録とふり返り",
-          "資金をリセットして何度でもやり直し"
-        ],
-        stage: "段階⑦"
-      })
-    };
+    return SA.tradeView.page();
   }
-
-  /* ---------- 投資用語辞典 ---------- */
 
   function glossary() {
-    return {
-      title: "投資用語辞典",
-      html: comingSoon({
-        lead: "株式投資でよく出てくる用語を、初心者にもわかる言葉で説明します。",
-        features: [
-          "五十音順・カテゴリ別の一覧",
-          "キーワード検索",
-          "関連する講義へのリンク",
-          "お気に入り登録"
-        ],
-        stage: "段階⑦"
-      })
-    };
+    return SA.glossaryView.list();
   }
 
-  /* ---------- 企業分析練習 ---------- */
+  function glossaryDetail(params) {
+    return SA.glossaryView.detail(params);
+  }
 
   function analysis() {
-    return {
-      title: "企業分析練習",
-      html: comingSoon({
-        lead: "学習用の架空企業の決算データを使って、企業を分析する練習ができます。",
-        features: [
-          "売上・利益・財務データの読み取り",
-          "PER・PBR・ROEなどの指標の計算練習",
-          "複数企業の比較",
-          "分析結果の記録"
-        ],
-        stage: "段階⑦"
-      })
-    };
+    return SA.analysisView.list();
+  }
+
+  function analysisDetail(params) {
+    return SA.analysisView.detail(params);
   }
 
   /* ---------- 学習ダッシュボード ---------- */
@@ -433,5 +373,5 @@ SA.pages = (function () {
     };
   }
 
-  return { home, lessons, lessonDetail, trade, glossary, analysis, dashboard, menu, notFound };
+  return { home, lessons, lessonDetail, trade, glossary, glossaryDetail, analysis, analysisDetail, dashboard, menu, notFound };
 })();
