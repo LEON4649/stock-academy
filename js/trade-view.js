@@ -36,6 +36,7 @@ SA.tradeView = (function () {
   // 画面の状態（ページを開いている間だけ覚えておく）
   let tab = "trade";       // trade / chart / pnl
   let selected = null;     // 注文する銘柄
+  let orderHidden = false; // 注文パネルを閉じた状態
   let qty = 100;
   let pending = null;      // 確認中の注文 { side, shares }
   let flash = null;        // 注文の結果メッセージ
@@ -155,7 +156,10 @@ SA.tradeView = (function () {
   }
 
   function orderPanel(d) {
-    if (!selected) return `<section class="card order order--empty" id="order">${flash ? `<p class="order__msg order__msg--ok" role="status">${esc(flash.text)}</p>` : `<p class="text-muted">上の銘柄を押すと、ここで注文できます。</p>`}</section>`;
+    if (!selected) {
+      if (orderHidden) return flash ? `<p class="order__msg order__msg--ok" role="status">${esc(flash.text)}</p>` : "";
+      return `<section class="card order order--empty" id="order"><p class="text-muted">上の銘柄を押すと、ここで注文できます。</p></section>`;
+    }
     const c = M.company(selected);
     const p = M.price(c.id, d);
     const own = M.sharesOf(c.id);
@@ -482,10 +486,10 @@ SA.tradeView = (function () {
           } else if (t.hasAttribute("data-result-close")) {
             result = null; redraw();
           } else if (t.hasAttribute("data-close-order")) {
-            selected = null; pending = null; flash = null;
+            selected = null; pending = null; flash = null; orderHidden = true;
             redraw();
           } else if (ds.pick) {
-            selected = Number(ds.pick); qty = 100; pending = null; flash = null;
+            selected = Number(ds.pick); qty = 100; pending = null; flash = null; orderHidden = false;
             redraw("#order");
           } else if (ds.step) {
             const v = readQty();
@@ -509,13 +513,14 @@ SA.tradeView = (function () {
             } else {
               flash = { ok: true, text: `${pending.side === "buy" ? "買い" : "売り"}注文が成立しました：${r.company.name} ${r.shares.toLocaleString("ja-JP")}株 × ${yen(r.price)} ＝ ${yen(r.amount)}${r.pnl !== null ? `（確定した損益 ${signedYen(r.pnl)}）` : ""}` };
               selected = null;
+              orderHidden = true;
             }
             pending = null;
             redraw();
           } else if (t.hasAttribute("data-reset")) {
             if (confirm("売買シミュレーションを最初からやり直します。現金は100万円に戻り、保有株・取引履歴・株価とイベントの履歴は消えます（講義の学習記録やテストの履歴は消えません）。よろしいですか？")) {
               M.reset();
-              selected = null; pending = null; flash = null; qty = 100; result = null; advanceAsk = null; tab = "trade";
+              selected = null; orderHidden = false; pending = null; flash = null; qty = 100; result = null; advanceAsk = null; tab = "trade";
               redraw();
               window.scrollTo(0, 0);
             }
