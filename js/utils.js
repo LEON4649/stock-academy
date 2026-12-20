@@ -34,6 +34,24 @@ SA.utils = {
     return `${d.getFullYear()}/${two(d.getMonth() + 1)}/${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`;
   },
 
+  /* 「**太字**」を<strong>にして表示する（それ以外の記号はそのまま安全に表示） */
+  fmt(text) {
+    return SA.utils.esc(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  },
+
+  /* 入力された文字を数字にする（全角数字・カンマ・単位・全角マイナスにも対応）。数字でなければ null */
+  parseNumber(v) {
+    const n = Number(String(v).replace(/[,，円%％倍株\s]/g, "").replace(/[０-９．－]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 0xfee0)).replace(/[−ー]/g, "-"));
+    return Number.isFinite(n) && String(v).trim() !== "" ? n : null;
+  },
+
+  /* 検索用に文字をそろえる（全角・半角、大文字・小文字、カタカナ・ひらがなの違いをなくす） */
+  searchKey(v) {
+    return String(v).normalize("NFKC").toLowerCase()
+      .replace(/[\u30a1-\u30f6]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60))
+      .replace(/[\s・（）()「」、。]/g, "");
+  },
+
   /* 章番号から章の情報を取り出す */
   chapter(id) {
     return SA.CHAPTERS.find((c) => c.id === id);

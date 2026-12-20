@@ -32,6 +32,15 @@ SA.lessonView = (function () {
 
   const FICTION = '<span class="badge badge--fiction">学習用の架空データ</span>';
 
+  /* 用語を投資用語辞典へのリンクにする（辞典にない用語はそのまま表示） */
+  function glossId(name) {
+    return SA.glossaryView ? SA.glossaryView.idOf(name) : null;
+  }
+  function glossLink(name) {
+    const id = glossId(name);
+    return id ? `<a class="term-link" href="#/glossary/${id}">${esc(name)}</a>` : esc(name);
+  }
+
   function table(b) {
     return `
       <figure class="tbl">
@@ -65,7 +74,7 @@ SA.lessonView = (function () {
       case "example": return box("example", b.title ? "身近な例：" + b.title : "身近な例", `<p>${fmt(b.text)}</p>`);
       case "point": return box("point", b.title || "ポイント", `<p>${fmt(b.text)}</p>`);
       case "warn": return box("warn", b.title || "注意", `<p>${fmt(b.text)}</p>`);
-      case "term": return box("term", "用語：" + b.term, `<p>${fmt(b.text)}</p>`);
+      case "term": return box("term", "用語：" + b.term, `<p>${fmt(b.text)}</p>${glossId(b.term) ? `<p><a class="link" href="#/glossary/${glossId(b.term)}">投資用語辞典で見る</a></p>` : ""}`);
       default: return "";
     }
   }
@@ -266,7 +275,8 @@ SA.lessonView = (function () {
       </section>
       <section class="card">
         <h3 class="card__title">覚えておきたい用語</h3>
-        <dl class="terms">${r.terms.map((t) => `<div class="terms__item"><dt>${esc(t.term)}</dt><dd>${fmt(t.desc)}</dd></div>`).join("")}</dl>
+        <dl class="terms">${r.terms.map((t) => `<div class="terms__item"><dt>${glossLink(t.term)}</dt><dd>${fmt(t.desc)}</dd></div>`).join("")}</dl>
+        <p class="tbl__note">用語を押すと、投資用語辞典でくわしい説明が見られます。</p>
       </section>
       <div class="action-row">
         <button class="btn btn--primary btn--block" type="button" data-go="practice">実践演習へ進む</button>
