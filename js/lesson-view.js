@@ -491,7 +491,10 @@ SA.lessonView = (function () {
         });
 
         // 「確認テストへ進む」などのボタン
-        view.addEventListener("click", (e) => {
+        // ※ view（画面全体の入れ物）は講義を移っても同じ要素のまま残るため、
+        //   そこに登録すると講義を開くたびに処理が重なってしまう。
+        //   描き直しのたびに新しく作られる各タブの中身（.tab-panel）に登録する。
+        const onPanelClick = (e) => {
           const go = e.target.closest("[data-go]");
           if (go) { show(go.dataset.go, true); return; }
           const act = e.target.closest("[data-act='read']");
@@ -501,7 +504,8 @@ SA.lessonView = (function () {
             act.classList.replace("btn--primary", "btn--ghost");
             refresh();
           }
-        });
+        };
+        view.querySelectorAll(".tab-panel").forEach((panel) => panel.addEventListener("click", onPanelClick));
 
         createQuiz(view.querySelector("[data-quiz]"), c, id, refresh);
         mountPractice(view, c, id, refresh);
