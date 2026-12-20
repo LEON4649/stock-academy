@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <!-- viewport-fit=cover: iPhone の画面の端（ノッチ部分など）まで使うための指定 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="株式投資を基礎から学ぶ初心者向け学習Webアプリ。全30講義・確認テスト・仮想資金での売買シミュレーション。">
+  <meta name="theme-color" content="#0a1628">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="STOCK ACADEMY">
+  <title>STOCK ACADEMY</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- キーボード操作の人が本文へすぐ移動できるリンク -->
+  <a class="skip-link" href="#view">本文へ移動</a>
+
+  <div class="app">
+    <!-- PC表示のときだけ左側に出るメニュー -->
+    <aside class="sidebar" aria-label="メインメニュー">
+      <a class="brand" href="#/">
+        <img class="brand__icon" src="assets/icon.svg" alt="" width="32" height="32">
+        <span class="brand__text">STOCK<br>ACADEMY</span>
+      </a>
+      <nav>
+        <ul class="sidebar__nav" id="sidebar-nav"></ul>
+      </nav>
+      <p class="sidebar__note">学習用アプリです。実際の売買や<br>特定銘柄の推奨は行いません。</p>
+    </aside>
+
+    <div class="main">
+      <!-- 画面上部のバー -->
+      <header class="topbar">
+        <a class="topbar__brand" href="#/">
+          <img src="assets/icon.svg" alt="" width="26" height="26">
+          <span>STOCK ACADEMY</span>
+        </a>
+        <h1 class="topbar__title" id="page-title">ホーム</h1>
+        <div class="topbar__cash" aria-label="仮想資金の残高">
+          <span class="topbar__cash-label">仮想資金</span>
+          <span class="topbar__cash-value num" id="topbar-cash">—</span>
+        </div>
+      </header>
+
+      <!-- ここに各ページの中身が入れ替わって表示される -->
+      <main id="view" class="view" tabindex="-1"></main>
+
+      <footer class="footer">
+        <p>© STOCK ACADEMY ／ 本アプリは投資の学習を目的としたものであり、特定の金融商品の売買を勧めるものではありません。表示される株価・企業はすべて学習用のサンプルです。</p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- スマホ表示のときだけ画面下に出るタブ -->
+  <nav class="tabbar" aria-label="メインメニュー">
+    <ul class="tabbar__list" id="tabbar-nav"></ul>
+  </nav>
+
+  <!-- 読み込む順番が大切：データ → 部品 → 各ページ → 起動 -->
+  <script src="data/lessons.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/pages.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
