@@ -80,6 +80,20 @@ SA.lessonView = (function () {
 
   /* ========== 授業 ========== */
 
+  // 参考にした公式情報（制度・税金・取引ルールの出典）。https で始まるURLだけをリンクにする
+  function sources(c) {
+    if (!Array.isArray(c.sources) || !c.sources.length) return "";
+    const items = c.sources.filter((x) => x && /^https:\/\//.test(x.url)).map((x) =>
+      `<li><a class="src__link" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a>` +
+      `<span class="src__meta">${esc(x.org || "")}${x.checked ? `（${esc(x.checked)}に確認）` : ""}</span></li>`).join("");
+    return `
+      <section class="card card--sources">
+        <h3 class="card__title">参考にした公式情報</h3>
+        <p class="text-muted src__lead">制度やルールは変わることがあります。最新の内容はリンク先で確認してください（外部サイトが開きます）。</p>
+        <ul class="src">${items}</ul>
+      </section>`;
+  }
+
   function lecturePanel(c, id) {
     const read = prog.get(id).lecture;
     return `
@@ -93,6 +107,7 @@ SA.lessonView = (function () {
         <h3 class="card__title">重要ポイントのまとめ</h3>
         <ul class="bullets">${c.summary.map((s) => `<li>${fmt(s)}</li>`).join("")}</ul>
       </section>
+      ${sources(c)}
       <div class="action-row">
         <button class="btn ${read ? "btn--ghost" : "btn--primary"} btn--block" type="button" data-act="read">
           ${read ? "授業は読み終えています（もう一度記録する）" : "授業を読み終えた（記録する）"}

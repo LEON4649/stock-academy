@@ -12,6 +12,11 @@ Object.assign(SA.CONTENT, {
   6: {
     baseDate: "2026年12月（教材作成時点）",
     baseDateNote: "税率は国税庁のタックスアンサー（No.1330・No.1476・No.2507、令和8年4月1日現在法令等）にもとづきます。2027年1月からの内訳の変更（防衛特別所得税の創設など）も区別して記載しています。税率や手数料は変更されることがあるため、税金は国税庁、手数料は各証券会社の最新情報を確認してください。",
+    sources: [
+      { title: "タックスアンサー No.1330 配当金を受け取ったとき(配当所得)", org: "国税庁", url: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1330.htm", checked: "2026年12月20日" },
+      { title: "タックスアンサー No.1476 特定口座制度", org: "国税庁", url: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1476.htm", checked: "2026年12月20日" },
+      { title: "タックスアンサー No.2507 復興特別所得税の源泉徴収", org: "国税庁", url: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2507.htm", checked: "2026年12月20日" }
+    ],
     goals: [
       "株や投資信託の売買でかかる主な手数料を知る",
       "株の利益にかかる税金（約20%）を計算できる",
@@ -203,6 +208,13 @@ Object.assign(SA.CONTENT, {
   7: {
     baseDate: "2026年12月（教材作成時点）。2024年1月に始まった現行NISA制度と、2027年1月から始まることが決まっている変更（令和8年度税制改正）を区別して記載",
     baseDateNote: "NISAの内容は金融庁「NISA特設ウェブサイト」・国税庁「No.1535 NISA制度」・財務省「NISAのつみたて投資枠の拡充（令和8年度改正）」などの公表資料にもとづいています。制度は改正されることがあるため、利用前に金融庁のNISA特設ウェブサイトで最新情報を確認してください。",
+    sources: [
+      { title: "NISA特設ウェブサイト「NISAを知る」", org: "金融庁", url: "https://www.fsa.go.jp/policy/nisa2/know/index.html", checked: "2026年12月20日" },
+      { title: "NISAのつみたて投資枠の拡充（令和8年度改正）", org: "財務省", url: "https://www.mof.go.jp/tax_policy/summary/income/nisa_2.pdf", checked: "2026年12月20日" },
+      { title: "タックスアンサー No.1535 NISA制度", org: "国税庁", url: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1535.htm", checked: "2026年12月20日" },
+      { title: "「令和8年度税制改正の大綱」の概要－金融庁関係の主要項目について－（アクセスFSA）", org: "金融庁", url: "https://www.fsa.go.jp/access/r7/270/270_03.pdf", checked: "2026年12月20日" },
+      { title: "「非課税口座に受け入れることができる上場株式等の範囲に関する基準」の一部改正について", org: "金融庁", url: "https://www.fsa.go.jp/news/r7/sonota/20260401-3/20260401.html", checked: "2026年12月20日" }
+    ],
     goals: [
       "NISAが「利益に税金がかからない制度」であることを説明できる",
       "つみたて投資枠と成長投資枠の違いを理解する",
@@ -429,6 +441,9 @@ Object.assign(SA.CONTENT, {
   8: {
     baseDate: "2026年12月（教材作成時点）",
     baseDateNote: "単元株数や単元未満株のサービス内容は変更されることがあります。取引所や各証券会社の最新情報を確認してください。",
+    sources: [
+      { title: "内国株の売買制度｜売買成立の方法", org: "日本取引所グループ（JPX）", url: "https://www.jpx.co.jp/equities/trading/domestic/04.html", checked: "2026年12月20日" }
+    ],
     goals: [
       "日本株は通常100株単位で売買されることを知る",
       "最低投資金額を計算できる",
@@ -614,6 +629,10 @@ Object.assign(SA.CONTENT, {
   9: {
     baseDate: "2026年12月（教材作成時点）",
     baseDateNote: "権利付き最終日の数え方は、受け渡しが約定日から2営業日後であることにもとづきます。ルールが変わった場合は日数も変わります。",
+    sources: [
+      { title: "タックスアンサー No.1535 NISA制度", org: "国税庁", url: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1535.htm", checked: "2026年12月20日" },
+      { title: "タックスアンサー No.1330 配当金を受け取ったとき(配当所得)", org: "国税庁", url: "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1330.htm", checked: "2026年12月20日" }
+    ],
     goals: [
       "配当金のしくみと、受け取るための条件（権利確定日）を理解する",
       "権利付き最終日と権利落ちの意味がわかる",

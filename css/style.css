@@ -1071,6 +1071,41 @@ button {
   margin-top: 10px;
 }
 
+.card--sources .src__lead {
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.src {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.src li {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.src li:last-child {
+  border-bottom: 0;
+}
+
+.src__link {
+  display: flex;
+  align-items: center;
+  min-height: 44px; /* 指で押しやすい高さ */
+  color: var(--accent);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.src__meta {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
 .card--review {
   border-color: rgba(240, 80, 95, 0.35);
 }
