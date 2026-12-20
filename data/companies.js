@@ -10,7 +10,9 @@
  *   years:   業績（億円）。左から 2年前・前期・今期
  *   assets / equity: 今期末の総資産・純資産（億円）
  *   dps:     1株あたりの年間配当（円）
- *   move:    売買シミュレーションの値動きの性格（drift＝1日の平均の動き、vol＝ぶれの大きさ）
+ *   style:   売買シミュレーションの値動きのタイプ（stable＝安定型 / growth＝成長型 / balanced＝バランス型 /
+ *            cyclical＝景気敏感型 / risky＝高リスク型）。くわしい数値は js/market.js の STYLES
+ *   move:    段階③で使っていた値動きの計算（それ以前に進めた日の株価を同じ値で復元するために残している）
  *   questions: 練習問題（type: number＝数字で答える / choice＝選ぶ）
  */
 window.SA = window.SA || {};
@@ -22,6 +24,7 @@ SA.COMPANIES = [
     price: 1560, shares: 5000,
     years: { sales: [800, 820, 840], op: [70, 73, 76], net: [48, 50, 52] },
     assets: 1000, equity: 650, dps: 52,
+    style: "stable",
     move: { seed: 11, drift: 0.0004, vol: 0.012 },
     questions: [
       { type: "number", unit: "円", answer: 104, q: "今期のEPS（1株あたり利益）はいくらですか？",
@@ -41,6 +44,7 @@ SA.COMPANIES = [
     price: 2700, shares: 2000,
     years: { sales: [80, 110, 150], op: [12, 18, 27], net: [8, 12, 18] },
     assets: 160, equity: 120, dps: 10,
+    style: "growth",
     move: { seed: 22, drift: 0.0008, vol: 0.026 },
     questions: [
       { type: "number", unit: "%", answer: 36.4, tolerance: 0.05, q: "売上高は前期から今期にかけて何%伸びましたか？（小数第2位を四捨五入）",
@@ -60,6 +64,7 @@ SA.COMPANIES = [
     price: 720, shares: 10000,
     years: { sales: [1200, 1180, 1210], op: [90, 85, 95], net: [55, 50, 60] },
     assets: 4000, equity: 1200, dps: 18,
+    style: "balanced",
     move: { seed: 33, drift: 0.0002, vol: 0.010 },
     questions: [
       { type: "number", unit: "倍", answer: 0.6, tolerance: 0.005, q: "PBR（株価純資産倍率）は何倍ですか？",
@@ -79,6 +84,7 @@ SA.COMPANIES = [
     price: 900, shares: 3000,
     years: { sales: [500, 420, 460], op: [25, -15, 10], net: [15, -20, 6] },
     assets: 900, equity: 540, dps: 10,
+    style: "cyclical",
     move: { seed: 44, drift: 0.0006, vol: 0.020 },
     questions: [
       { type: "number", unit: "円", answer: 20, q: "今期のEPS（1株あたり利益）はいくらですか？",
@@ -98,6 +104,7 @@ SA.COMPANIES = [
     price: 500, shares: 4000,
     years: { sales: [600, 560, 510], op: [40, 30, 18], net: [28, 20, 10] },
     assets: 700, equity: 300, dps: 30,
+    style: "risky",
     move: { seed: 55, drift: -0.0006, vol: 0.018 },
     questions: [
       { type: "number", unit: "%", answer: 6, tolerance: 0.05, q: "配当利回りは何%ですか？",

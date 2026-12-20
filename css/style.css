@@ -1782,6 +1782,66 @@ button {
 .badge--buy { background: rgba(240, 80, 95, 0.15); color: var(--up); }
 .badge--sell { background: rgba(31, 181, 125, 0.15); color: var(--down); }
 
+/* ========== 5-3. 段階④：時間の進行・イベント通知・グラフ ========== */
+.adv__label { margin: 4px 0 8px; font-size: 13px; color: var(--text-muted); }
+.adv__note { font-size: 14px; line-height: 1.7; margin: 0 0 4px; }
+.adv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+.adv-grid__btn { padding: 0 4px; font-size: 14px; }
+.trade-sum .confirm { margin-top: 12px; }
+.adv-result { margin-top: 12px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-deep); }
+.adv-result p { margin: 4px 0; }
+.adv-result__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.adv-result__title { font-weight: 800; font-size: 16px; }
+.adv-result__close { padding: 0 14px; font-size: 13px; }
+.adv-result__ev { font-weight: 700; margin-top: 10px !important; }
+
+/* イベント通知 */
+.ev-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ev { padding: 12px; border-radius: var(--radius-sm); background: var(--surface-2); border-left: 4px solid var(--border); }
+.ev--crash { border-left-color: var(--down); }
+.ev--surge { border-left-color: var(--up); }
+.ev__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ev__date { font-size: 12px; color: var(--text-muted); }
+.ev__title { margin: 8px 0 4px; font-weight: 700; }
+.ev__nums, .ev__impact { margin: 2px 0; font-size: 14px; line-height: 1.6; }
+.badge--crash { background: rgba(31, 181, 125, 0.15); color: var(--down); border: 1px solid rgba(31, 181, 125, 0.4); }
+.badge--surge { background: rgba(240, 80, 95, 0.15); color: var(--up); border: 1px solid rgba(240, 80, 95, 0.4); }
+
+/* タブ・切りかえボタン */
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; margin-bottom: 12px; background: var(--bg-deep); border: 1px solid var(--border-soft); border-radius: var(--radius); }
+.seg--tabs { position: sticky; top: calc(var(--topbar-h) + var(--safe-top)); z-index: 5; margin: 4px 0 14px; }
+.seg__btn { min-height: var(--tap); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-muted); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.seg__btn.is-active { background: var(--surface-3); color: var(--text); }
+.chips--tight { margin-bottom: 10px; }
+
+/* 株価推移グラフ */
+.chart__title { margin: 6px 0 2px; }
+.chart__read { margin: 0 0 6px; font-weight: 700; min-height: 1.6em; }
+.chart__wrap { max-width: 560px; }
+.chart { display: block; width: 100%; height: auto; background: var(--bg-deep); border-radius: var(--radius-sm); touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.chart__grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2 4; }
+.chart__ref { stroke: var(--gold); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.chart__ev { stroke: var(--bg-deep); stroke-width: 2; }
+.chart__ev--crash { fill: var(--down); }
+.chart__ev--surge { fill: var(--up); }
+.chart__cursor { stroke: var(--text-muted); stroke-width: 1; }
+.chart__dot { fill: var(--text); }
+.chart__axis { fill: var(--text-muted); font-size: 11px; }
+.chart__legend { margin: 8px 0 4px; font-size: 12px; line-height: 1.9; }
+.lg { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 50%; vertical-align: -1px; }
+.lg--ref { width: 16px; height: 0; border-radius: 0; border-top: 2px dashed var(--gold); vertical-align: 3px; }
+.lg--crash { background: var(--down); }
+.lg--surge { background: var(--up); }
+.facts dd { white-space: nowrap; }
+.facts dd .facts__sub { white-space: normal; }
+.adv-result__more { margin-top: 10px; }
+.facts__sub { display: block; margin-top: 2px; font-size: 11px; font-weight: 400; color: var(--text-muted); }
+.facts > div > dt .facts__sub { font-size: 11px; }
+
+@media (max-width: 379px) {
+  .adv-grid { grid-template-columns: 1fr 1fr; }
+}
+
 /* ========== 6. 大きな画面用の調整 ========== */
 
 /* 小さいスマホ（iPhone SE など、横幅 380px 未満）：数値パネルを1列にして金額が折り返さないようにする */
