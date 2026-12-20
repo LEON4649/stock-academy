@@ -155,7 +155,7 @@ SA.tradeView = (function () {
   }
 
   function orderPanel(d) {
-    if (!selected) return `<section class="card order order--empty" id="order"><p class="text-muted">上の銘柄を押すと、ここで注文できます。</p></section>`;
+    if (!selected) return `<section class="card order order--empty" id="order">${flash ? `<p class="order__msg order__msg--ok" role="status">${esc(flash.text)}</p>` : `<p class="text-muted">上の銘柄を押すと、ここで注文できます。</p>`}</section>`;
     const c = M.company(selected);
     const p = M.price(c.id, d);
     const own = M.sharesOf(c.id);
@@ -182,7 +182,7 @@ SA.tradeView = (function () {
     }
     return `
       <section class="card order" id="order">
-        <div class="card__head"><h2 class="card__title">注文：${esc(c.name)}</h2><span class="num order__price">${yen(p)}</span></div>
+        <div class="card__head"><h2 class="card__title">注文：${esc(c.name)}</h2><div class="order__head-actions"><span class="num order__price">${yen(p)}</span><button class="btn btn--ghost order__close" type="button" data-close-order aria-label="注文パネルを閉じる">×</button></div></div>
         ${miniChart(c.id, d)}
         <p class="order__own text-muted">保有：<span class="num">${own.toLocaleString("ja-JP")}株</span> ・ 現金：<span class="num">${yen(cash)}</span></p>
         <div class="field">
@@ -481,6 +481,9 @@ SA.tradeView = (function () {
             redraw(".adv-result");
           } else if (t.hasAttribute("data-result-close")) {
             result = null; redraw();
+          } else if (t.hasAttribute("data-close-order")) {
+            selected = null; pending = null; flash = null;
+            redraw();
           } else if (ds.pick) {
             selected = Number(ds.pick); qty = 100; pending = null; flash = null;
             redraw("#order");
@@ -501,8 +504,12 @@ SA.tradeView = (function () {
             pending = null; flash = null; redraw();
           } else if (t.hasAttribute("data-confirm")) {
             const r = M.execute(pending.side, selected, pending.shares);
-            if (r.error) flash = { ok: false, text: r.error };
-            else flash = { ok: true, text: `${pending.side === "buy" ? "買い" : "売り"}注文が成立しました：${r.company.name} ${r.shares.toLocaleString("ja-JP")}株 × ${yen(r.price)} ＝ ${yen(r.amount)}${r.pnl !== null ? `（確定した損益 ${signedYen(r.pnl)}）` : ""}` };
+            if (r.error) {
+              flash = { ok: false, text: r.error };
+            } else {
+              flash = { ok: true, text: `${pending.side === "buy" ? "買い" : "売り"}注文が成立しました：${r.company.name} ${r.shares.toLocaleString("ja-JP")}株 × ${yen(r.price)} ＝ ${yen(r.amount)}${r.pnl !== null ? `（確定した損益 ${signedYen(r.pnl)}）` : ""}` };
+              selected = null;
+            }
             pending = null;
             redraw();
           } else if (t.hasAttribute("data-reset")) {
