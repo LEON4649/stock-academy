@@ -16,6 +16,8 @@ SA.utils = {
 
   /* 金額を「1,000,000円」の形にする */
   yen(amount) {
+    // 万一、数字でない値が来ても「NaN円」と出さない
+    if (typeof amount !== "number" || !Number.isFinite(amount)) return "—円";
     return Math.round(amount).toLocaleString("ja-JP") + "円";
   },
 

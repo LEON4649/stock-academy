@@ -124,6 +124,9 @@ button {
 
 .skip-link {
   position: absolute;
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: center;
   left: -9999px;
   top: 8px;
   z-index: 100;
@@ -159,6 +162,7 @@ button {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: var(--tap);
   font-weight: 700;
   font-size: 14px;
   letter-spacing: 0.08em;
@@ -307,6 +311,12 @@ button {
 }
 
 .link {
+  display: inline-flex;
+  align-items: center;
+  /* 見た目の大きさは変えずに、押せる範囲だけを 44px に広げる */
+  min-height: var(--tap);
+  margin: -11px -8px;
+  padding: 0 8px;
   color: var(--accent);
   font-size: 13px;
   white-space: nowrap;
@@ -454,8 +464,8 @@ button {
 
 .chip {
   flex-shrink: 0;
-  min-height: 36px;
-  padding: 0 14px;
+  min-height: var(--tap);
+  padding: 0 16px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -482,7 +492,7 @@ button {
 }
 
 .tab {
-  min-height: 40px;
+  min-height: var(--tap);
   padding: 0 2px;
   white-space: nowrap;
   background: transparent;
@@ -838,6 +848,46 @@ button {
 
   .tab {
     font-size: 12px;
+  }
+}
+
+/* スマホの横向き（画面の高さが低いとき）：上部バーと下タブを細くして本文を広く見せる */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  :root {
+    --topbar-h: 44px;
+    --tabbar-h: 44px;
+  }
+
+  .topbar__brand img {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* 仮想資金を2段ではなく1行で表示 */
+  .topbar__cash {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  /* 下タブはアイコンと文字を横に並べて、高さを抑える */
+  .tabbar__link {
+    flex-direction: row;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .tabbar__link svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .view {
+    padding-top: 12px;
+  }
+
+  .hero {
+    padding-top: 4px;
   }
 }
 

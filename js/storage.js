@@ -36,14 +36,44 @@ SA.storage = (function () {
 
   let state = null;
 
+  /* 判定用の小さな道具 */
+  const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+  const isNumber = (v) => typeof v === "number" && Number.isFinite(v);
+
+  /*
+   * 保存データを点検して、欠けている項目・おかしな値を初期値で補う。
+   * 古い版のデータや途中で壊れたデータでも、画面に「NaN円」などが出ないようにする。
+   */
+  function normalize(saved) {
+    const base = createDefault();
+    if (!isObject(saved)) return base;
+
+    const p = isObject(saved.portfolio) ? saved.portfolio : {};
+    const g = isObject(saved.glossary) ? saved.glossary : {};
+
+    return Object.assign({}, saved, {
+      version: VERSION,
+      createdAt: typeof saved.createdAt === "string" ? saved.createdAt : base.createdAt,
+      progress: isObject(saved.progress) ? saved.progress : base.progress,
+      history: Array.isArray(saved.history) ? saved.history : base.history,
+      portfolio: Object.assign({}, p, {
+        cash: isNumber(p.cash) ? p.cash : base.portfolio.cash,
+        holdings: isObject(p.holdings) ? p.holdings : base.portfolio.holdings,
+        trades: Array.isArray(p.trades) ? p.trades : base.portfolio.trades
+      }),
+      analysis: Array.isArray(saved.analysis) ? saved.analysis : base.analysis,
+      glossary: Object.assign({}, g, {
+        bookmarks: Array.isArray(g.bookmarks) ? g.bookmarks : base.glossary.bookmarks
+      })
+    });
+  }
+
   /* 保存されているデータを読み込む（なければ初期データを作る） */
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
       if (raw) {
-        const saved = JSON.parse(raw);
-        // 足りない項目があっても動くよう、初期データと合体させる
-        state = Object.assign(createDefault(), saved);
+        state = normalize(JSON.parse(raw));
         return state;
       }
     } catch (e) {
