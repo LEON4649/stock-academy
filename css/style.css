@@ -33,8 +33,10 @@
   --gold: #e8b04a;
 
   /* 値動きの色：上昇・利益＝緑、下落・損失＝赤 */
-  --up: #1fb57d;
-  --down: #f0505f;
+  --up: #f0505f;
+  --down: #1fb57d;
+  --positive: #1fb57d;
+  --negative: #f0505f;
   --danger: #f0505f;
 
   /* 大きさ */
@@ -119,8 +121,8 @@ button {
 
 .text-muted  { color: var(--text-muted); }
 .text-accent { color: var(--accent); }
-.up   { color: var(--up); }
-.down { color: var(--down); }
+.up   { color: var(--positive); }
+.down { color: var(--negative); }
 
 .skip-link {
   position: absolute;
@@ -1798,14 +1800,14 @@ button {
 /* イベント通知 */
 .ev-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .ev { padding: 12px; border-radius: var(--radius-sm); background: var(--surface-2); border-left: 4px solid var(--border); }
-.ev--crash { border-left-color: var(--down); }
-.ev--surge { border-left-color: var(--up); }
+.ev--crash { border-left-color: var(--negative); }
+.ev--surge { border-left-color: var(--positive); }
 .ev__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .ev__date { font-size: 12px; color: var(--text-muted); }
 .ev__title { margin: 8px 0 4px; font-weight: 700; }
 .ev__nums, .ev__impact { margin: 2px 0; font-size: 14px; line-height: 1.6; }
-.badge--crash { background: rgba(31, 181, 125, 0.15); color: var(--down); border: 1px solid rgba(31, 181, 125, 0.4); }
-.badge--surge { background: rgba(240, 80, 95, 0.15); color: var(--up); border: 1px solid rgba(240, 80, 95, 0.4); }
+.badge--crash { background: rgba(240, 80, 95, 0.15); color: var(--negative); border: 1px solid rgba(240, 80, 95, 0.4); }
+.badge--surge { background: rgba(31, 181, 125, 0.15); color: var(--positive); border: 1px solid rgba(31, 181, 125, 0.4); }
 
 /* タブ・切りかえボタン */
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; margin-bottom: 12px; background: var(--bg-deep); border: 1px solid var(--border-soft); border-radius: var(--radius); }
@@ -1822,16 +1824,16 @@ button {
 .chart__grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2 4; }
 .chart__ref { stroke: var(--gold); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .chart__ev { stroke: var(--bg-deep); stroke-width: 2; }
-.chart__ev--crash { fill: var(--down); }
-.chart__ev--surge { fill: var(--up); }
+.chart__ev--crash { fill: var(--negative); }
+.chart__ev--surge { fill: var(--positive); }
 .chart__cursor { stroke: var(--text-muted); stroke-width: 1; }
 .chart__dot { fill: var(--text); }
 .chart__axis { fill: var(--text-muted); font-size: 11px; }
 .chart__legend { margin: 8px 0 4px; font-size: 12px; line-height: 1.9; }
 .lg { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 50%; vertical-align: -1px; }
 .lg--ref { width: 16px; height: 0; border-radius: 0; border-top: 2px dashed var(--gold); vertical-align: 3px; }
-.lg--crash { background: var(--down); }
-.lg--surge { background: var(--up); }
+.lg--crash { background: var(--negative); }
+.lg--surge { background: var(--positive); }
 .facts dd { white-space: nowrap; }
 .facts dd .facts__sub { white-space: normal; }
 .adv-result__more { margin-top: 10px; }
