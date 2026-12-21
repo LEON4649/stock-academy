@@ -1941,6 +1941,11 @@ button {
   }
 }
 
+@media (max-width: 639px) {
+  .home-guide__steps { grid-template-columns: 1fr; }
+  .home-guide__steps li { padding: 10px; }
+}
+
 /* タブレット以上（横幅 640px〜） */
 @media (min-width: 640px) {
   .kpi-grid {
