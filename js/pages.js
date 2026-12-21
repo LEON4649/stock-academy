@@ -75,6 +75,51 @@ SA.pages = (function () {
           <p class="hero__eyebrow">株式投資を基礎から学ぶ</p>
           <h2 class="hero__title">ようこそ、STOCK ACADEMY へ</h2>
           <p class="hero__text">全30講義で、株のしくみから企業分析・資産管理までを順番に学べます。どの講義からでも自由に始められます。</p>
+
+        </section>
+
+        <section class="card home-guide" aria-labelledby="home-guide-title">
+          <div class="card__head">
+            <h2 class="card__title" id="home-guide-title">はじめての方へ</h2>
+            <span class="badge badge--info">3ステップ</span>
+          </div>
+          <ol class="home-guide__steps">
+            <li>
+              <span class="home-guide__number">1</span>
+              <div><strong>まずは講義で基礎を学ぶ</strong><p>第1講から順番に進めるのがおすすめです。</p><a class="link" href="#/lessons/1">第1講を始める →</a></div>
+            </li>
+            <li>
+              <span class="home-guide__number">2</span>
+              <div><strong>分からない言葉を調べる</strong><p>投資用語辞典で意味を確認できます。</p><a class="link" href="#/glossary">用語辞典を開く →</a></div>
+            </li>
+            <li>
+              <span class="home-guide__number">3</span>
+              <div><strong>企業分析・仮想売買に挑戦</strong><p>学んだ知識を、サンプル企業で試してみましょう。</p><a class="link" href="#/analysis">企業分析を始める →</a></div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="card home-roadmap" aria-labelledby="home-roadmap-title">
+          <div class="card__head">
+            <h2 class="card__title" id="home-roadmap-title">90日間の学習ロードマップ</h2>
+            <a class="link" href="#/dashboard">進捗を見る →</a>
+          </div>
+          <p class="home-roadmap__intro">週に2〜3講義を目安に、約30分ずつ進める学習プランです。自分のペースで進めて大丈夫です。</p>
+          <ol class="home-roadmap__phases">
+            ${[
+              { days: "1〜30日", title: "株式投資の基礎・準備", chapters: [1, 2] },
+              { days: "31〜60日", title: "チャート分析・企業分析", chapters: [3, 4] },
+              { days: "61〜90日", title: "株価指標・実践と資産管理", chapters: [5, 6] }
+            ].map((phase) => {
+              const list = SA.LESSONS.filter((l) => phase.chapters.includes(l.chapter));
+              const completed = list.filter((l) => SA.progress.get(l.id).completedAt).length;
+              return `<li class="home-roadmap__phase">
+                <div class="home-roadmap__phase-head"><span class="home-roadmap__days">${phase.days}</span><strong>${phase.title}</strong><span class="num">${completed}/${list.length}</span></div>
+                ${progressBar(completed / list.length, `${phase.days}の学習進捗`)}
+              </li>`;
+            }).join("")}
+          </ol>
+          <p class="home-roadmap__note">※90日は目安です。期限や順番に縛られず、復習しながら進めましょう。</p>
         </section>
 
         <section class="kpi-grid" aria-label="学習状況の概要">
