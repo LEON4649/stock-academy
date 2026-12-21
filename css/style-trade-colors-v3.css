@@ -588,6 +588,47 @@ button {
   color: var(--text-muted);
 }
 
+/* --- ホーム：初めての方向けガイド --- */
+.home-guide__steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.home-guide__steps li {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+}
+.home-guide__number {
+  display: inline-flex;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 800;
+}
+.home-guide__steps strong { display: block; font-size: 13px; line-height: 1.5; }
+.home-guide__steps p { margin-top: 5px; color: var(--text-muted); font-size: 12px; line-height: 1.6; }
+.home-guide__steps .link { margin: 5px 0 0 -8px; }
+.home-roadmap__intro, .home-roadmap__note { color: var(--text-muted); font-size: 12px; line-height: 1.7; }
+.home-roadmap__phases { display: grid; gap: 14px; margin: 14px 0 0; padding: 0; list-style: none; }
+.home-roadmap__phase { display: grid; gap: 7px; }
+.home-roadmap__phase-head { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.home-roadmap__days { flex: 0 0 auto; color: var(--accent); font-weight: 700; }
+.home-roadmap__phase-head strong { flex: 1; font-size: 13px; }
+.home-roadmap__phase-head .num { color: var(--text-muted); white-space: nowrap; }
+.home-roadmap__note { margin-top: 12px; }
+
 /* --- ホーム：次に学ぶ講義 --- */
 .next-lesson {
   display: flex;
