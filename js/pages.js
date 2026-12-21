@@ -113,10 +113,10 @@ SA.pages = (function () {
             ].map((phase) => {
               const list = SA.LESSONS.filter((l) => phase.chapters.includes(l.chapter));
               const completed = list.filter((l) => SA.progress.get(l.id).completedAt).length;
-              return \`<li class="home-roadmap__phase">
+              return `<li class="home-roadmap__phase">
                 <div class="home-roadmap__phase-head"><span class="home-roadmap__days">${phase.days}</span><strong>${phase.title}</strong><span class="num">${completed}/${list.length}</span></div>
-                ${progressBar(completed / list.length, \`${phase.days}の学習進捗\`)}
-              </li>\`;
+                ${progressBar(completed / list.length, `${phase.days}の学習進捗`)}
+              </li>`;
             }).join("")}
           </ol>
           <p class="home-roadmap__note">※90日は目安です。期限や順番に縛られず、復習しながら進めましょう。</p>
