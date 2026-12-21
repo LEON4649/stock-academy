@@ -106,7 +106,7 @@ SA.pages = (function () {
           </div>
           <p class="home-roadmap__intro">週に2〜3講義を目安に、約30分ずつ進める学習プランです。自分のペースで進めて大丈夫です。</p>
           <ol class="home-roadmap__phases">
-            \${[
+            ${[
               { days: "1〜30日", title: "株式投資の基礎・準備", chapters: [1, 2] },
               { days: "31〜60日", title: "チャート分析・企業分析", chapters: [3, 4] },
               { days: "61〜90日", title: "株価指標・実践と資産管理", chapters: [5, 6] }
@@ -114,8 +114,8 @@ SA.pages = (function () {
               const list = SA.LESSONS.filter((l) => phase.chapters.includes(l.chapter));
               const completed = list.filter((l) => SA.progress.get(l.id).completedAt).length;
               return \`<li class="home-roadmap__phase">
-                <div class="home-roadmap__phase-head"><span class="home-roadmap__days">\${phase.days}</span><strong>\${phase.title}</strong><span class="num">\${completed}/\${list.length}</span></div>
-                \${progressBar(completed / list.length, \`\${phase.days}の学習進捗\`)}
+                <div class="home-roadmap__phase-head"><span class="home-roadmap__days">${phase.days}</span><strong>${phase.title}</strong><span class="num">${completed}/${list.length}</span></div>
+                ${progressBar(completed / list.length, \`${phase.days}の学習進捗\`)}
               </li>\`;
             }).join("")}
           </ol>
